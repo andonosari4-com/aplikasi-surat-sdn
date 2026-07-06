@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Surat SDN Andonosari IV</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; }
+        .container { max-width: 1250px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1, h2 { text-align: center; color: #2c3e50; }
+        .tabs { display: flex; justify-content: center; margin-bottom: 20px; }
+        .tab-btn { background-color: #e0e0e0; border: none; padding: 10px 20px; margin: 0 5px; cursor: pointer; border-radius: 5px; font-weight: bold; }
+        .tab-btn.active { background-color: #3498db; color: white; }
+        .section { display: none; }
+        .section.active { display: block; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        table, th, td { border: 1px solid #bdc3c7; }
+        th, td { padding: 8px; text-align: left; vertical-align: top; }
+        th { background-color: #34495e; color: white; text-align: center; }
+        .btn-action { background-color: #2ecc71; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-size: 14px; margin-bottom: 10px; text-decoration: none; display: inline-block;}
+        .btn-action:hover { background-color: #27ae60; }
+        .btn-export { background-color: #1abc9c; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-size: 14px; margin-bottom: 10px; margin-left: 10px; font-weight: bold;}
+        .btn-export:hover { background-color: #16a085; }
+        .btn-download { background-color: #3498db; color: white; padding: 5px 10px; font-size: 12px; margin-bottom: 5px; display: inline-block; border-radius: 3px; text-decoration: none; border: none; cursor: pointer;}
+        .btn-download:hover { background-color: #2980b9; }
+        .btn-delete { background-color: #e74c3c; color: white; padding: 5px 10px; font-size: 12px; border: none; border-radius: 3px; cursor: pointer; display: inline-block; }
+        .btn-delete:hover { background-color: #c0392b; }
+        .btn-edit-row { background-color: #f39c12; color: white; padding: 5px 10px; font-size: 12px; border: none; border-radius: 3px; cursor: pointer; display: inline-block; margin-bottom: 5px; width: 100%; box-sizing: border-box;}
+        .btn-edit-row:hover { background-color: #e67e22; }
+        .btn-simpan-row { background-color: #2ecc71; color: white; padding: 5px 10px; font-size: 12px; border: none; border-radius: 3px; cursor: pointer; display: inline-block; margin-bottom: 5px; width: 100%; box-sizing: border-box;}
+        .btn-batal-row { background-color: #95a5a6; color: white; padding: 5px 10px; font-size: 12px; border: none; border-radius: 3px; cursor: pointer; display: inline-block; width: 100%; box-sizing: border-box;}
+        .btn-edit-file { font-size: 11px; color: #e67e22; cursor: pointer; text-decoration: underline; display: block; text-align: center; margin-top: 5px;}
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold;}
+        .form-group input, .form-group select { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 14px;}
+        .form-group input[type="file"] { padding: 5px; background: #ecf0f1; }
+        .kode-box { background: #e8f4f8; padding: 15px; border-radius: 5px; border-left: 5px solid #3498db; margin-bottom: 15px; }
+        .input-tabel { width: 100%; border: 1px solid #3498db; padding: 6px; box-sizing: border-box; border-radius: 3px; font-family: inherit; font-size: 13px;}
+        .header-tabel-aksi { display: flex; justify-content: space-between; align-items: center; margin-top: 30px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Sistem Administrasi Surat</h1>
+    <h2>SDN Andonosari IV</h2>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('keluar')">Surat Keluar</button>
+        <button class="tab-btn" onclick="switchTab('masuk')">Surat Masuk</button>
+    </div>
+
+    <!-- Halaman Surat Keluar -->
+    <div id="keluar" class="section active">
+        <h3>Pembuatan Surat Keluar</h3>
+        
+        <div class="kode-box">
+            <div class="form-group" style="max-width: 400px; margin-bottom: 10px;">
+                <label>1. Pilih Jenis Klasifikasi Surat:</label>
+                <select id="pilih-klasifikasi">
+                    <option value="421.2">421.2 - Pendidikan / Umum</option>
+                    <option value="800">800 - Kepegawaian (SK, Tugas, dll)</option>
+                    <option value="900">900 - Keuangan / Dana BOS</option>
+                </select>
+            </div>
+            <button class="btn-action" onclick="buatSuratKeluar()">2. + Buat Nomor Surat Baru</button>
+        </div>
+
+        <div class="header-tabel-aksi">
+            <h3 style="margin: 0;">Daftar Surat Keluar</h3>
+            <button class="btn-export" onclick="exportKeExcel('keluar')">📥 Export ke Excel</button>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th width="5%">No.</th>
+                    <th width="18%">Nomor Surat</th>
+                    <th width="12%">Tanggal (Manual)</th>
+                    <th width="20%">Tujuan Surat (Edit Langsung)</th>
+                    <th width="25%">Perihal (Edit Langsung)</th>
+                    <th width="13%">Bukti Surat (Max 2MB)</th>
+                    <th width="7%">Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="tabel-keluar">
+                <!-- Data akan masuk ke sini -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Halaman Surat Masuk -->
+    <div id="masuk" class="section">
+        <h3>Registrasi Surat Masuk Baru</h3>
+        <div class="form-group">
+            <label>Tanggal Surat Masuk (Manual):</label>
+            <input type="date" id="in-tanggal">
+        </div>
+        <div class="form-group">
+            <label>Nomor Surat Pengirim:</label>
+            <input type="text" id="in-nomor" placeholder="Contoh: 005/P/2026">
+        </div>
+        <div class="form-group">
+            <label>Asal Surat / Pengirim:</label>
+            <input type="text" id="in-asal" placeholder="Contoh: Dinas Pendidikan">
+        </div>
+        <div class="form-group">
+            <label>Perihal:</label>
+            <input type="text" id="in-perihal" placeholder="Undangan Rapat">
+        </div>
+        <div class="form-group">
+            <label>Upload Bukti Dukung (Foto/Scan JPG, PNG, atau PDF - Maksimal 2 MB):</label>
+            <input type="file" id="in-file" accept="image/*,application/pdf">
+        </div>
+        <button class="btn-action" onclick="simpanSuratMasuk()">Simpan Surat Masuk</button>
+
+        <div class="header-tabel-aksi">
+            <h3 style="margin: 0;">Daftar Surat Masuk</h3>
+            <button class="btn-export" onclick="exportKeExcel('masuk')">📥 Export ke Excel</button>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th width="5%">No.</th>
+                    <th width="14%">Tanggal Terima</th>
+                    <th width="18%">Nomor Surat</th>
+                    <th width="18%">Asal Surat</th>
+                    <th width="25%">Perihal</th>
+                    <th width="12%">Bukti Dukung</th>
+                    <th width="8%">Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="tabel-masuk">
+                <!-- Data akan masuk ke sini -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Inisialisasi Data
+    let dataSuratKeluar = JSON.parse(localStorage.getItem('suratKeluarSDNAndonosari4')) || [];
+    let dataSuratMasuk = JSON.parse(localStorage.getItem('suratMasukSDNAndonosari4')) || [];
+
+    const KODE_SEKOLAH = "101.581"; 
+    
+    function switchTab(tabId) {
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    const toBase64 = file => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+    });
+
+    // --- FUNGSI EXPORT KE EXCEL ---
+    function exportKeExcel(jenis) {
+        let tableHtml = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+            <head><meta charset="UTF-8"></head>
+            <body>
+                <table border="1">
+        `;
+        
+        if (jenis === 'keluar') {
+            if (dataSuratKeluar.length === 0) { alert("Tidak ada data Surat Keluar!"); return; }
+            tableHtml += `
+                <tr><th colspan="5" style="font-size:16px; background-color:#34495e; color:white;">REKAPITULASI BUKU AGENDA SURAT KELUAR SDN ANDONOSARI IV</th></tr>
+                <tr style="background-color:#e0e0e0;"><th>No</th><th>Nomor Surat</th><th>Tanggal</th><th>Tujuan Surat</th><th>Perihal</th></tr>
+            `;
+            dataSuratKeluar.forEach((s, i) => {
+                tableHtml += `<tr><td>${i+1}</td><td>${s.nomorSurat}</td><td>${s.tanggal}</td><td>${s.tujuan}</td><td>${s.perihal}</td></tr>`;
+            });
+        } else {
+            if (dataSuratMasuk.length === 0) { alert("Tidak ada data Surat Masuk!"); return; }
+            tableHtml += `
+                <tr><th colspan="5" style="font-size:16px; background-color:#34495e; color:white;">REKAPITULASI BUKU AGENDA SURAT MASUK SDN ANDONOSARI IV</th></tr>
+                <tr style="background-color:#e0e0e0;"><th>No</th><th>Tanggal Terima</th><th>Nomor Surat Pengirim</th><th>Asal Surat</th><th>Perihal</th></tr>
+            `;
+            dataSuratMasuk.forEach((s, i) => {
+                tableHtml += `<tr><td>${i+1}</td><td>${s.tanggal}</td><td>${s.nomor}</td><td>${s.asal}</td><td>${s.perihal}</td></tr>`;
+            });
+        }
+        
+        tableHtml += `</table></body></html>`;
+        let blob = new Blob([tableHtml], { type: 'application/vnd.ms-excel' });
+        let url = URL.createObjectURL(blob);
+        let link = document.createElement('a');
+        link.href = url;
+        let tanggalHariIni = new Date().toISOString().slice(0, 10);
+        link.download = `Rekap_Surat_${jenis}_SDN_Andonosari_IV_${tanggalHariIni}.xls`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    // --- FUNGSI SURAT KELUAR ---
+    function buatSuratKeluar() {
+        const KODE_KLASIFIKASI = document.getElementById('pilih-klasifikasi').value;
+        const tahun = new Date().getFullYear();
+        
+        let nomorUrut = 1;
+        if (dataSuratKeluar.length > 0) {
+            let suratTerakhir = dataSuratKeluar[dataSuratKeluar.length - 1].nomorSurat;
+            let bagianNomor = suratTerakhir.split('/')[1]; 
+            nomorUrut = parseInt(bagianNomor) + 1;
+        }
+
+        let nomorUrutFormat = String(nomorUrut).padStart(3, '0');
+        let nomorSurat = `${KODE_KLASIFIKASI}/${nomorUrutFormat}/${KODE_SEKOLAH}/${tahun}`;
+        // Default tanggal hari ini (format YYYY-MM-DD agar masuk ke input type="date")
+        let tanggal = new Date().toISOString().split('T')[0]; 
+        
+        dataSuratKeluar.push({ nomorSurat, tanggal, tujuan: "", perihal: "", fileData: "", fileName: "" });
+        simpanData();
+        renderTabelKeluar();
+    }
+
+    function simpanTanggalKeluar(index, value) { dataSuratKeluar[index].tanggal = value; simpanData(); }
+    function simpanTujuan(index, value) { dataSuratKeluar[index].tujuan = value; simpanData(); }
+    function simpanPerihalKeluar(index, value) { dataSuratKeluar[index].perihal = value; simpanData(); }
+
+    function hapusSuratKeluar(index) {
+        let konfirmasi = confirm("Apakah Bapak yakin ingin menghapus surat ini secara permanen?");
+        if (konfirmasi) {
+            dataSuratKeluar.splice(index, 1);
+            simpanData();
+            renderTabelKeluar();
+        }
+    }
+
+    async function unggahBerkasKeluar(index, input) {
+        if (input.files.length === 0) return;
+        let file = input.files[0];
+        
+        // Cek ukuran max 2MB (2097152 bytes)
+        if (file.size > 2097152) { 
+            alert("Gagal menyimpan! Ukuran file terlalu besar. Maksimal 2 MB.");
+            input.value = '';
+            return;
+        }
+
+        try {
+            let base64 = await toBase64(file);
+            dataSuratKeluar[index].fileData = base64;
+            dataSuratKeluar[index].fileName = file.name;
+            simpanData();
+            renderTabelKeluar();
+        } catch (error) {
+            alert("Terjadi kesalahan saat memproses file.");
+        }
+    }
+
+    function renderTabelKeluar() {
+        let html = '';
+        dataSuratKeluar.forEach((surat, index) => {
+            let selFile = '';
+            if (surat.fileData) {
+                selFile = `
+                    <div style="text-align: center;">
+                        <a href="${surat.fileData}" download="${surat.fileName}" class="btn-download" title="${surat.fileName}">Unduh File</a>
+                        <label class="btn-edit-file">
+                            [Ganti File]
+                            <input type="file" style="display:none;" onchange="unggahBerkasKeluar(${index}, this)" accept="image/*,application/pdf">
+                        </label>
+                    </div>
+                `;
+            } else {
+                selFile = `<input type="file" style="width: 100%; font-size: 11px;" onchange="unggahBerkasKeluar(${index}, this)" accept="image/*,application/pdf">`;
+            }
+
+            html += `<tr>
+                <td style="text-align: center;">${index + 1}</td>
+                <td><strong>${surat.nomorSurat}</strong></td>
+                <td><input type="date" class="input-tabel" value="${surat.tanggal}" onchange="simpanTanggalKeluar(${index}, this.value)" style="border: 1px solid #ccc;"></td>
+                <td><input type="text" class="input-tabel" placeholder="Ketik..." value="${surat.tujuan}" onchange="simpanTujuan(${index}, this.value)" style="border: 1px solid #ccc;"></td>
+                <td><input type="text" class="input-tabel" placeholder="Ketik..." value="${surat.perihal}" onchange="simpanPerihalKeluar(${index}, this.value)" style="border: 1px solid #ccc;"></td>
+                <td>${selFile}</td>
+                <td style="text-align: center; vertical-align: middle;">
+                    <button class="btn-delete" style="width: 100%; box-sizing: border-box;" onclick="hapusSuratKeluar(${index})">Hapus</button>
+                </td>
+            </tr>`;
+        });
+        document.getElementById('tabel-keluar').innerHTML = html;
+    }
+
+
+    // --- FUNGSI SURAT MASUK ---
+    let editIndexMasuk = -1; // Penanda baris mana yang sedang di-edit
+
+    async function simpanSuratMasuk() {
+        let tanggal = document.getElementById('in-tanggal').value;
+        let nomor = document.getElementById('in-nomor').value;
+        let asal = document.getElementById('in-asal').value;
+        let perihal = document.getElementById('in-perihal').value;
+        let fileInput = document.getElementById('in-file');
+
+        if(tanggal === "" || nomor === "" || asal === "") {
+            alert("Tanggal, Nomor surat, dan Asal surat wajib diisi!");
+            return;
+        }
+
+        let fileData = "";
+        let fileName = "";
+
+        if (fileInput.files.length > 0) {
+            let file = fileInput.files[0];
+            // Cek max 2MB
+            if (file.size > 2097152) {
+                alert("Gagal menyimpan! Ukuran file terlalu besar. Maksimal 2 MB.");
+                return;
+            }
+            fileName = file.name;
+            try { fileData = await toBase64(file); } 
+            catch (error) { alert("Gagal memproses file."); return; }
+        }
+
+        dataSuratMasuk.push({ tanggal, nomor, asal, perihal, fileData, fileName });
+        simpanData();
+        renderTabelMasuk();
+        
+        // Kosongkan form setelah simpan
+        document.getElementById('in-tanggal').value = '';
+        document.getElementById('in-nomor').value = '';
+        document.getElementById('in-asal').value = '';
+        document.getElementById('in-perihal').value = '';
+        document.getElementById('in-file').value = '';
+    }
+
+    function hapusSuratMasuk(index) {
+        let konfirmasi = confirm("Apakah Bapak yakin ingin menghapus arsip surat masuk ini?");
+        if (konfirmasi) {
+            dataSuratMasuk.splice(index, 1);
+            editIndexMasuk = -1; 
+            simpanData();
+            renderTabelMasuk();
+        }
+    }
+
+    // Fungsi membuka mode Edit di Surat Masuk
+    function toggleEditMasuk(index) {
+        editIndexMasuk = index;
+        renderTabelMasuk();
+    }
+
+    // Fungsi Batal Edit di Surat Masuk
+    function batalEditMasuk() {
+        editIndexMasuk = -1;
+        renderTabelMasuk();
+    }
+
+    // Fungsi menyimpan hasil Edit di Surat Masuk
+    function simpanEditMasuk(index) {
+        dataSuratMasuk[index].tanggal = document.getElementById(`edit-tgl-${index}`).value;
+        dataSuratMasuk[index].nomor = document.getElementById(`edit-no-${index}`).value;
+        dataSuratMasuk[index].asal = document.getElementById(`edit-asal-${index}`).value;
+        dataSuratMasuk[index].perihal = document.getElementById(`edit-perihal-${index}`).value;
+        
+        editIndexMasuk = -1; // Tutup mode edit
+        simpanData();
+        renderTabelMasuk();
+    }
+
+    function renderTabelMasuk() {
+        let html = '';
+        dataSuratMasuk.forEach((surat, index) => {
+            let fileLink = surat.fileData 
+                ? `<a href="${surat.fileData}" download="${surat.fileName}" class="btn-download" title="Unduh: ${surat.fileName}">Unduh File</a>` 
+                : '<i style="font-size:12px; color:gray;">Belum ada file</i>';
+
+            // Jika baris ini sedang dalam mode EDIT
+            if (editIndexMasuk === index) {
+                html += `<tr>
+                    <td style="text-align: center;">${index + 1}</td>
+                    <td><input type="date" id="edit-tgl-${index}" value="${surat.tanggal}" class="input-tabel"></td>
+                    <td><input type="text" id="edit-no-${index}" value="${surat.nomor}" class="input-tabel"></td>
+                    <td><input type="text" id="edit-asal-${index}" value="${surat.asal}" class="input-tabel"></td>
+                    <td><input type="text" id="edit-perihal-${index}" value="${surat.perihal}" class="input-tabel"></td>
+                    <td style="text-align: center;">${fileLink}</td>
+                    <td style="text-align: center; vertical-align: middle;">
+                        <button class="btn-simpan-row" onclick="simpanEditMasuk(${index})">Simpan</button>
+                        <button class="btn-batal-row" onclick="batalEditMasuk()">Batal</button>
+                    </td>
+                </tr>`;
+            } 
+            // Tampilan normal
+            else {
+                // Memastikan format tanggal baru atau lama bisa dibaca dengan baik
+                let displayTgl = surat.tanggal;
+                
+                html += `<tr>
+                    <td style="text-align: center;">${index + 1}</td>
+                    <td>${displayTgl}</td>
+                    <td>${surat.nomor}</td>
+                    <td>${surat.asal}</td>
+                    <td>${surat.perihal}</td>
+                    <td style="text-align: center;">${fileLink}</td>
+                    <td style="text-align: center; vertical-align: middle;">
+                        <button class="btn-edit-row" onclick="toggleEditMasuk(${index})">Edit</button>
+                        <button class="btn-delete" style="width: 100%; box-sizing: border-box;" onclick="hapusSuratMasuk(${index})">Hapus</button>
+                    </td>
+                </tr>`;
+            }
+        });
+        document.getElementById('tabel-masuk').innerHTML = html;
+    }
+
+    // --- PENYIMPANAN DATA ---
+    function simpanData() {
+        localStorage.setItem('suratKeluarSDNAndonosari4', JSON.stringify(dataSuratKeluar));
+        localStorage.setItem('suratMasukSDNAndonosari4', JSON.stringify(dataSuratMasuk));
+    }
+
+    renderTabelKeluar();
+    renderTabelMasuk();
+</script>
+
+</body>
+</html>
